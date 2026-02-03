@@ -1,0 +1,36 @@
+# Local Lab Inventory
+# Defines available test targets for BSP validation
+# This file is parsed by the InventoryLoader class
+
+targets:
+  - id: "docker-mock-01"
+    description: "Local Docker mock device for development testing"
+    address: "127.0.0.1"
+    port: 2222
+    user: "testuser"
+    key_file: "./keys/id_rsa"
+    tags:
+      - "linux"
+      - "mock"
+      - "x86"
+      - "ubuntu"
+    capabilities:
+      - "ssh"
+      - "stress-ng"
+      - "iperf3"
+      - "sudo"
+
+# Example of additional targets (commented out)
+# - id: "raspberry-pi-01"
+#   description: "Raspberry Pi 4 development board"
+#   address: "192.168.1.100"
+#   port: 22
+#   user: "pi"
+#   key_file: "./keys/pi_rsa"
+#   tags:
+#     - "linux"
+#     - "arm64"
+#     - "raspberry"
+#   capabilities:
+#     - "ssh"
+#     - "gpio"

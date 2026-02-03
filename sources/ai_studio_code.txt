@@ -1,0 +1,13 @@
+
+---
+
+### File 2: `requirements.txt`
+
+```markdown
+pytest>=7.0.0
+pytest-testinfra>=6.0.0
+paramiko>=2.11.0
+PyYAML>=6.0
+cryptography>=3.4.0
+pytest-html>=3.1.1  # Optional: For generating HTML reports
+pytest-metadata>=2.0.0

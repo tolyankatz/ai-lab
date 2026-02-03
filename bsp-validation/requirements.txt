@@ -1,0 +1,23 @@
+# BSP Validation Framework - Python Dependencies
+# Install with: pip install -r requirements.txt
+
+# Testing Framework
+pytest>=7.0.0
+
+# Testinfra for infrastructure testing over SSH
+pytest-testinfra>=8.0.0
+
+# SSH Connection Backend
+paramiko>=3.0.0
+
+# YAML Configuration Parsing
+PyYAML>=6.0
+
+# Optional: Better test output formatting
+pytest-sugar>=0.9.0
+
+# Optional: Test coverage reporting
+pytest-cov>=4.0.0
+
+# Optional: Parallel test execution
+pytest-xdist>=3.0.0

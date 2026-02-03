@@ -1,0 +1,14 @@
+[pytest]
+# Register custom markers to avoid warnings
+markers =
+    smoke: Quick sanity checks for boot and connectivity
+    regression: Deep functional and performance tests
+    stress: Long-running stress tests
+
+# Default command line options
+addopts = -rsxX -l --tb=short --strict-markers
+
+# Logging configuration
+log_cli = true
+log_cli_level = INFO
+log_cli_format = %(asctime)s [%(levelname)8s] %(message)s (%(filename)s:%(lineno)s)

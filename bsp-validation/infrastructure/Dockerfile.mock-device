@@ -1,0 +1,79 @@
+# Dockerfile.mock-device
+# Ubuntu 22.04-based Mock Embedded Device for BSP Validation Testing
+# This container simulates a remote embedded Linux target with SSH access
+
+FROM ubuntu:22.04
+
+LABEL maintainer="BSP Validation Team"
+LABEL description="Mock embedded device for local BSP validation testing"
+
+# Prevent interactive prompts during package installation
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install required packages
+RUN apt-get update && apt-get install -y \
+    # SSH Server
+    openssh-server \
+    # Stress testing and monitoring tools
+    stress-ng \
+    iperf3 \
+    htop \
+    sysstat \
+    # Network utilities
+    iproute2 \
+    net-tools \
+    iputils-ping \
+    # Python and utilities
+    python3 \
+    python3-pip \
+    # System utilities
+    sudo \
+    vim \
+    curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get clean
+
+# Create testuser with sudo privileges
+RUN useradd -m -s /bin/bash testuser \
+    && echo "testuser:testuser" | chpasswd \
+    && usermod -aG sudo testuser \
+    && echo "testuser ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+# Configure SSH for key-based authentication
+RUN mkdir -p /var/run/sshd \
+    && sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin no/' /etc/ssh/sshd_config \
+    && sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config \
+    && sed -i 's/#PubkeyAuthentication yes/PubkeyAuthentication yes/' /etc/ssh/sshd_config \
+    && sed -i 's/#AuthorizedKeysFile/AuthorizedKeysFile/' /etc/ssh/sshd_config
+
+# Create .ssh directory for testuser with correct permissions
+RUN mkdir -p /home/testuser/.ssh \
+    && chown -R testuser:testuser /home/testuser/.ssh \
+    && chmod 700 /home/testuser/.ssh
+
+# Set up custom hostname for identification
+RUN echo "docker-mock-01" > /etc/hostname
+
+# Expose SSH port
+EXPOSE 22
+
+# Create entrypoint script that starts SSH and keeps container alive
+RUN echo '#!/bin/bash\n\
+# Fix permissions on mounted .ssh directory\n\
+if [ -d /home/testuser/.ssh ]; then\n\
+    chown -R testuser:testuser /home/testuser/.ssh\n\
+    chmod 700 /home/testuser/.ssh\n\
+    if [ -f /home/testuser/.ssh/authorized_keys ]; then\n\
+        chmod 600 /home/testuser/.ssh/authorized_keys\n\
+    fi\n\
+fi\n\
+\n\
+# Start SSH daemon\n\
+/usr/sbin/sshd -D &\n\
+\n\
+# Keep container running\n\
+tail -f /dev/null\n\
+' > /entrypoint.sh && chmod +x /entrypoint.sh
+
+# Set the entrypoint
+ENTRYPOINT ["/entrypoint.sh"]

@@ -1,0 +1,33 @@
+# Docker Compose configuration for BSP Validation Framework
+# Spins up mock embedded device target for local testing
+
+version: '3.8'
+
+services:
+  mock-target-01:
+    build:
+      context: .
+      dockerfile: Dockerfile.mock-device
+    container_name: mock-target-01
+    hostname: docker-mock-01
+    ports:
+      - "2222:22"  # Map container SSH port to host port 2222
+    volumes:
+      - ../keys:/home/testuser/.ssh:rw  # Mount SSH keys directory
+    networks:
+      - bsp-test-network
+    restart: unless-stopped
+    # Resource limits to simulate embedded device constraints
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 128M
+
+networks:
+  bsp-test-network:
+    driver: bridge
+    name: bsp-validation-network
